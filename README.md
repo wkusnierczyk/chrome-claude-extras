@@ -13,9 +13,18 @@ Four buttons under every reply, next to the native Copy button. Works in regular
 | Button | What it does |
 |---|---|
 | **⤓ .md** | Downloads that reply as a markdown file, instantly, without another turn. The file name comes from the reply's first heading. |
-| **✎ .md** | Types and sends a prompt asking Claude to write that reply as a `.md` file, so Claude produces a proper file in the chat. |
-| **✎ .pdf** | Types and sends a prompt asking Claude to write that reply up as a PDF document: a title, sections and no chat asides, with the reply's content kept. Claude produces the `.pdf` in the chat. |
+| **✎ .md** | Types and sends a prompt asking Claude to write that reply as a `.md` file, so Claude produces a proper file in the chat. The prompt names the `write-md` skill (see *Write skills*). |
+| **✎ .pdf** | Types and sends a prompt asking Claude to write that reply up as a PDF document: a title, sections and no chat asides, with the reply's content kept. Claude produces the `.pdf` in the chat. The prompt names the `write-pdf` skill (see *Write skills*). |
 | **⚔ Critique** | Types and sends a prompt asking Claude to critically review that reply: evidence for and against its claims, and whether opinions on it converge or are polarised. |
+
+### Write skills
+
+Two Claude skills, `write-md` and `write-pdf` (`claude-code/write-skills/`), hold the recipe behind the ✎ buttons, so it can change without changing the extension. Both write the reply as a document that reads on its own: a title and sections, no chat asides or references to earlier messages, the content and conclusions kept, the file named after the title.
+
+- **write-pdf** writes the document as HTML with a short stylesheet (A4, readable text, page numbers at the foot) and prints it with weasyprint or, where that is missing, headless Chrome (`render.sh`); reportlab is the last resort. It looks at the rendered pages before handing the file over.
+- **write-md** starts the file with `# Title`, with no front matter.
+
+In a chat the file comes back in the chat; in Claude Code it goes to `~/Downloads/`. The buttons name the skill in plain words, so they still work, as a plain request, where the skill is not installed.
 
 ### Clear and Questions
 
@@ -72,6 +81,17 @@ For the Questions panel, also:
 
    Answer `y` to add the marketplace, then pick the user scope so it runs in every session.
 
+For the write skills (optional; the ✎ buttons work without them):
+
+7. In Claude Code: `/plugin install write-skills --marketplace wkusnierczyk/chrome-claude-extras`.
+   In claude.ai chats: zip each skill folder and upload it in claude.ai's settings, under **Skills**:
+
+   ```sh
+   cd claude-code/write-skills/skills && zip -r write-pdf.zip write-pdf && zip -r write-md.zip write-md
+   ```
+
+   `claude-code/write-skills/test/render.test.sh` prints a test page with `render.sh`, to try the renderer on your machine.
+
 The extension's ID is fixed by the `key` in `manifest.json` (`oadhipdbgcnjhfcfiblhihcjdhlcilic`), which the host's registration names as the one extension allowed to call it. A Chrome Web Store build would get an ID of its own (the store refuses `key`), which `allowed_origins` in `host/install.sh` would then have to list.
 
 It works in any Chromium browser that supports Manifest V3 with `world: "MAIN"` content scripts (Chrome 111+, Edge, Brave, Arc).
@@ -125,7 +145,8 @@ host/
   claude_extras_host.py  Native messaging host: reads the mod's files
   install.sh             Registers the host with the browsers
 claude-code/decide-pane/ The Claude Code mod
-.claude-plugin/marketplace.json  Makes this repository a marketplace for the mod
+claude-code/write-skills/ The write-md and write-pdf skills, and their tests
+.claude-plugin/marketplace.json  Makes this repository a marketplace for the mod and the skills
 ```
 
 ## License
