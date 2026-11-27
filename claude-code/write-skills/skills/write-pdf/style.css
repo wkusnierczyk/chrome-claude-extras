@@ -8,7 +8,7 @@
     color: #666;
   }
 }
-html { font: 11pt/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "DejaVu Sans", sans-serif; color: #1a1a1a; }
+html { font: 11pt/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "DejaVu Sans", sans-serif; color: #1a1a1a; overflow-wrap: anywhere; }
 body { margin: 0; }
 h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6mm; }
 h2 { font-size: 14pt; margin: 7mm 0 2mm; break-after: avoid; }

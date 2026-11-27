@@ -19,6 +19,22 @@ pages=$(osascript -l JavaScript -e 'ObjC.import("Quartz");
 [ "$pages" -ge 3 ] || fail "expected at least 3 pages, got $pages"
 echo "pages: $pages"
 
+# Long unbroken text in a paragraph, a list item and inline code wraps inside
+# the right margin (A4 is 595pt wide; the margin is 18mm, about 51pt).
+for mark in ZQPEND ZQLEND ZQCEND; do
+  right=$(osascript -l JavaScript -e 'ObjC.import("Quartz");
+    function run(argv) {
+      const doc = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0]));
+      const sel = doc.findStringWithOptions(argv[1], 0);
+      if (sel.count === 0) return -1;
+      const s = sel.objectAtIndex(0), p = s.pages.objectAtIndex(0), b = s.boundsForPage(p);
+      return Math.round(b.origin.x + b.size.width);
+    }' "$pdf" "$mark" 2>/dev/null)
+  [ "${right:--1}" -ge 0 ] || fail "$mark missing from the PDF: the text was cut off at the page edge"
+  [ "$right" -le 546 ] || fail "$mark ends at x=$right, past the right margin (546)"
+done
+echo "long text: inside the margin"
+
 "$render" "$here/fixture.html" "$pdf" >/dev/null 2>&1
 code=$?
 [ "$code" -eq 2 ] || fail "second run to an existing file exited $code, expected 2"

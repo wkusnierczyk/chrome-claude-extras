@@ -44,21 +44,30 @@ Write the HTML to a temporary file, then run [`render.sh`](render.sh) from this 
 sh <skill folder>/render.sh /tmp/<slug>.html <destination>/<slug>.pdf
 ```
 
-It uses weasyprint when Python has it, otherwise headless Chrome or Chromium (with a throwaway
-profile, so a running Chrome is left alone), and prints which one it used. Exit codes:
-`2` the PDF already exists (choose the next free name), `3` no renderer found, `1` rendering failed.
+This skill's folder is the one this `SKILL.md` was read from (Claude Code names it as the skill's
+base directory; in a claude.ai chat it is under `/mnt/skills/`).
 
-On `3`: build the same document with reportlab (Platypus: `SimpleDocTemplate` on A4 with the same
+It uses weasyprint when Python has it, otherwise (or if weasyprint fails) headless Chrome or
+Chromium with a throwaway profile, so a running Chrome is left alone, and prints which one it used.
+Exit codes: `2` the PDF already exists (choose the next free name), `3` no renderer found, `1` every
+renderer found failed.
+
+On `1` or `3`: build the same document with reportlab (Platypus: `SimpleDocTemplate` on A4 with the same
 margins, `Paragraph`s, `Preformatted` for code, `Table`s, page numbers drawn in `onPage`).
 Register a TrueType font with full Unicode coverage (DejaVu Sans or Noto Sans) first: the built-in
 Helvetica has no ł, ż, ś and the like. If reportlab is missing too, say so and offer the HTML file.
 
 ## 5. Check it before handing it over
 
-- The PDF exists and has at least one page.
-- Look at an image of page 1 (`pdftoppm -png -r 80 -f 1 -l 1`, `pypdfium2`, or on macOS
-  `sips -s format png <pdf> --out page-1.png`), and of the last page if there are several. Check:
-  the title, no text cut off at the margins, no missing-glyph boxes, page numbers at the foot.
+Keep any images you make next to the temporary HTML, never in the working directory.
+
+- The PDF exists and has at least one page: `pdfinfo` or `pypdfium2` in a chat; on macOS,
+  `osascript -l JavaScript -e 'ObjC.import("Quartz"); function run(a) { return $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0])).pageCount; }' <pdf>`
+  (not `mdls`, which reads 0 until Spotlight has indexed the file).
+- Look at page 1, and at the last page if there are several. In Claude Code, read the PDF with the
+  Read tool, which shows its pages. In a chat, render them to images (`pdftoppm -png -r 80`, or
+  `pypdfium2`). Check: the title, no text cut off at the margins, no missing-glyph boxes, page
+  numbers at the foot.
 - If anything is wrong, fix the HTML and print it again under the same name (remove the faulty PDF
   first).
 
