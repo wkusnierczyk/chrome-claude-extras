@@ -1,0 +1,24 @@
+/* write-pdf: clear, readable A4 pages. Inlined into the document's <style>. */
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 9pt -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "DejaVu Sans", sans-serif;
+    color: #666;
+  }
+}
+html { font: 11pt/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "DejaVu Sans", sans-serif; color: #1a1a1a; overflow-wrap: anywhere; }
+body { margin: 0; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6mm; }
+h2 { font-size: 14pt; margin: 7mm 0 2mm; break-after: avoid; }
+h3 { font-size: 12pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p, ul, ol { margin: 0 0 3mm; }
+a { color: #1a4fa0; overflow-wrap: anywhere; }
+code, pre { font: 9.5pt/1.4 Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+pre { background: #f5f5f5; padding: 3mm; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 4mm; font-size: 10pt; }
+th, td { border: 0.5pt solid #bbb; padding: 1.5mm 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f0f0f0; }
+blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1mm solid #ddd; color: #444; }
+img { max-width: 100%; }

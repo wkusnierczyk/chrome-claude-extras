@@ -177,10 +177,13 @@
   // What each Ask button asks for, after naming the reply ("your last reply" or
   // a quote of an earlier one). A PDF is meant for print, so Claude is asked to
   // write a document from the reply rather than copy the chat text verbatim.
+  // The write-md and write-pdf skills hold the recipe; they are named in plain
+  // words, not as a slash command, so a chat matches them by description and,
+  // without them, the rest of the sentence is a plain request.
   const ASK = {
-    md: (reply) => `Write ${reply} down as a markdown (.md) file.`,
+    md: (reply) => `Use the write-md skill to write ${reply} down as a markdown (.md) file.`,
     pdf: (reply) =>
-      `Write ${reply} up as a PDF document. Give it a title and sections, ` +
+      `Use the write-pdf skill to write ${reply} up as a PDF document. Give it a title and sections, ` +
       "drop conversational asides and references to earlier messages, and keep " +
       "its content and conclusions. Produce it as a .pdf file.",
     critique: (reply) =>
