@@ -39,5 +39,17 @@ echo "long text: inside the margin"
 code=$?
 [ "$code" -eq 2 ] || fail "second run to an existing file exited $code, expected 2"
 
+# A browser that is found but cannot print does not stop the search: with
+# CHROME pointing at one that fails, the next candidate still prints.
+pdf2="$OUT/fixture-fallback.pdf"
+rm -f "$pdf2"
+used2=$(CHROME=/usr/bin/false "$render" "$here/fixture.html" "$pdf2") || fail "a failing CHROME stopped the search (exit $?)"
+[ -s "$pdf2" ] || fail "no PDF written after a failing CHROME"
+echo "after a failing CHROME: $used2"
+
+# Nothing is left behind next to the PDF.
+leftover=$(find "$OUT" -name '.render-*' | head -1)
+[ -z "$leftover" ] || fail "temporary file left behind: $leftover"
+
 sips -s format png "$pdf" --out "$OUT/page-1.png" >/dev/null 2>&1 && echo "page image: $OUT/page-1.png"
 echo PASS
