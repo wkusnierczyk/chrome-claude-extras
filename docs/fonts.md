@@ -22,12 +22,23 @@ html, body, body * {
   font-stretch: normal !important;
 }
 
-/* Code (inline and blocks): Noto Sans Mono SemiCondensed */
-pre, pre *, code, code *, kbd, samp {
+/* Inline code, and code outside the code-block component */
+:is(pre, code, kbd, samp):not(#\#):not(#\#),
+:is(pre, code):not(#\#):not(#\#) * {
   font-family: "Noto Sans Mono", monospace !important;
   font-stretch: semi-condensed !important;
 }
+
+/* Code blocks and diffs: drawn inside diffs-container's shadow root,
+   which reads its font from these variables */
+diffs-container:not(#\#):not(#\#) {
+  --diffs-font-family: "Noto Sans Mono", monospace !important;
+  --diffs-header-font-family: "Noto Sans Mono", monospace !important;
+  font-stretch: semi-condensed !important;
+}
 ```
+
+`--diffs-header-font-family` sets the line above a code block that names the file. Leave it out to keep claude.ai's font there.
 
 The change shows at once; open claude.ai tabs need no reload. A style on the domain applies to every chat and Code session on claude.ai, in every tab, and stays after Chrome restarts. It does not reach other Chrome profiles or computers unless you turn on sync in Stylus's options.
 
@@ -36,14 +47,17 @@ If the fonts change in one chat but not in another, the style is limited to one 
 ### How it works
 
 - **`body *` reaches every element.** A rule on `body` alone is not enough: claude.ai sets fonts on inner elements, and those win over anything they inherit.
-- **`pre *` and `code *` reach inside code blocks.** Syntax colouring wraps every word of a code block in an element of its own, each with its own font. A rule on `pre` and `code` alone leaves those words in claude.ai's font.
-- **The code rule must come second.** Both rules carry `!important` and the same weight, so where they overlap (code is also inside `body`), the one further down wins.
+- **Code blocks live in a shadow root.** claude.ai draws code blocks and diffs with a `diffs-container` component, inside a shadow root: a sealed part of the page with styles of its own, which no outside selector reaches. Two things do pass through: inherited properties such as `font-stretch`, unless the component sets them itself, and CSS variables. The component takes its font from `var(--diffs-font-family, …)`, so setting that variable on `diffs-container` changes it.
+- **`pre *` and `code *` reach inside code outside that component.** Syntax colouring wraps every word in an element of its own, each with its own font. A rule on `pre` and `code` alone would leave those words in claude.ai's font.
+- **`:not(#\#)` adds weight.** Every rule here carries `!important`, so where two apply to the same element, the more specific one wins. Each `:not(#\#)` matches every element but counts as an ID selector, so the code rules win over the text rule's `body *` (which also matches `diffs-container`) and over claude.ai's own class-based rules.
 - **Widths are styles, not families.** Font files name SemiCondensed, Condensed and the like as styles of Noto Sans Mono, so CSS names the family `"Noto Sans Mono"` and picks the width with `font-stretch`. The CSS values, narrowest to widest: `ultra-condensed`, `extra-condensed`, `condensed`, `semi-condensed`, `normal`, `semi-expanded`, `expanded`, and so on. A width the font does not have falls back to the nearest one it does.
 - **The second name is the fallback.** `sans-serif` and `monospace` stand in when the font is not installed, so a missing font leaves the page readable rather than broken.
 
 ## 3. Check which font is used
 
-Right-click some text, **Inspect**, then the **Computed** tab. At the bottom, **Rendered Fonts** names the font Chrome actually drew with, for example `Noto Sans Mono SemiCondensed`. If it names another font, the font is not installed under that name, or the selector missed the element.
+On a message, claude.ai replaces Chrome's right-click menu with its own, so **Inspect** is not there. Press **Ctrl+Shift+C** (**Cmd+Shift+C** on macOS) and click the text instead: DevTools opens with that element selected. In the **Computed** tab, **Rendered Fonts** at the bottom names the font Chrome actually drew with, for example `Noto Sans Mono SemiCondensed`. If it names another font, the font is not installed under that name, or the style missed the element.
+
+The element picker cannot select inside a shadow root from the page. For code blocks, use the snippets in [When it stops working](#when-it-stops-working).
 
 ## 4. Install a font the machine does not have
 
@@ -88,4 +102,41 @@ Google Fonts zips carry two kinds of files. A **variable** font is a single file
 
 ## When it stops working
 
-claude.ai's markup can change. If the text or code goes back to claude.ai's font, inspect the element (section 3): the **Styles** tab shows which rule sets its font, and a selector added to the matching rule in the style takes it back.
+claude.ai's markup can change. If the text or code goes back to claude.ai's font, find out how the page draws it now.
+
+For ordinary elements, pick one as in [section 3](#3-check-which-font-is-used): the **Styles** tab shows which rule sets its font, and a selector added to the matching rule in the style takes it back.
+
+For code, run these in the Console: on a page with a code block, press **Ctrl+Shift+J** (**Cmd+Option+J** on macOS), paste, press Enter. The first time, Chrome asks you to type `allow pasting`. Both only read the page.
+
+**Is the code in the page, or in a shadow root?**
+
+```js
+(() => {
+  const el = document.querySelector('pre code span, pre code, pre');
+  if (!el) return { pre: 'none in page', iframes: document.querySelectorAll('iframe').length,
+    shadowHosts: [...document.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => e.tagName) };
+  const cs = getComputedStyle(el);
+  const path = []; for (let p = el; p && p !== document.body; p = p.parentElement)
+    path.push(p.tagName.toLowerCase() + (p.classList.length ? '.' + [...p.classList].join('.') : ''));
+  return { family: cs.fontFamily, stretch: cs.fontStretch, inline: el.getAttribute('style'),
+    inShadow: el.getRootNode() !== document, path: path.slice(0, 6) };
+})()
+```
+
+A `path` means the code is an ordinary page element: a selector on one of the classes it lists reaches it. `pre: 'none in page'` with `shadowHosts` means it is inside shadow roots.
+
+**What does a shadow root read its font from?**
+
+```js
+(() => [...document.querySelectorAll('*')].filter(e => e.shadowRoot).map(h => {
+  const r = h.shadowRoot, t = r.querySelector('code, pre, span');
+  const css = [...r.querySelectorAll('style')].map(s => s.textContent)
+    .concat([...r.adoptedStyleSheets].map(s => [...s.cssRules].map(x => x.cssText).join('\n'))).join('\n');
+  return { host: h.tagName.toLowerCase() + (h.classList.length ? '.' + [...h.classList].join('.') : ''),
+    sample: t && t.tagName, family: t && getComputedStyle(t).fontFamily,
+    fontRules: (css.match(/[^{};]*font-family[^;}]*/g) || []).slice(0, 5),
+    vars: [...new Set(css.match(/--[\w-]*font[\w-]*/g) || [])] };
+}))()
+```
+
+`host` names the element to put the rule on. `fontRules` shows how the shadow root sets its font: a `var(--…)` there names the variable to set on that host, as `--diffs-font-family` is set on `diffs-container` above. If its rules name fonts directly, with no variable, outside CSS cannot change them.
