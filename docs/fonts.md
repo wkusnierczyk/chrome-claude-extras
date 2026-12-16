@@ -11,8 +11,9 @@ This guide uses Noto as the example: **Noto Sans** for the chat text and **Noto 
 ## 2. Write the style
 
 1. Open claude.ai.
-2. Click the Stylus icon, then **Write style for: claude.ai**. The style then applies to claude.ai only.
-3. Paste the CSS and save.
+2. Click the Stylus icon. Next to **Write style for:**, click **claude.ai**, the site's name, not the page's full address after it: clicking the address limits the style to that one page, such as a single chat or Code session.
+3. Above the editor, check that the style applies to **URLs on the domain** `claude.ai`. If it says **URLs starting with** and a longer address, change it to **URLs on the domain** and `claude.ai`.
+4. Paste the CSS and save.
 
 ```css
 /* Text: Noto Sans */
@@ -28,7 +29,9 @@ pre, pre *, code, code *, kbd, samp {
 }
 ```
 
-The change shows at once; open claude.ai tabs need no reload.
+The change shows at once; open claude.ai tabs need no reload. A style on the domain applies to every chat and Code session on claude.ai, in every tab, and stays after Chrome restarts. It does not reach other Chrome profiles or computers unless you turn on sync in Stylus's options.
+
+If the fonts change in one chat but not in another, the style is limited to one address: see step 3.
 
 ### How it works
 
