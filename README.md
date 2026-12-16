@@ -56,6 +56,10 @@ Three parts make it work:
 - **A native messaging host** (`host/claude_extras_host.py`, Python 3 standard library). Chrome cannot read local files, so the panel asks this small program, which Chrome starts on demand, for those files, each with the session's clear state from `~/.claude/session-state/`. It skips sessions that ended, and deletes their files after an hour; a session not updated for a week is taken as gone and its file deleted too.
 - **The sidebar sections and the side panel** (`extension/rail.js`, `extension/sidepanel.*`). Content scripts cannot reach a native host, so the sections ask the background worker (`background.js`), which asks the host.
 
+### Your own fonts
+
+Not part of the extension, but a trick in the same spirit: with the [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) extension and a few lines of CSS, claude.ai uses the fonts you choose, for example one for the chat text and a narrower one for code. [docs/fonts.md](docs/fonts.md) explains how, including how to install a font the machine does not have, on Linux and macOS.
+
 ## Install
 
 1. Download or clone this repository.
@@ -147,6 +151,7 @@ host/
 claude-code/decide-pane/ The Claude Code mod
 claude-code/write-skills/ The write-md and write-pdf skills, and their tests
 .claude-plugin/marketplace.json  Makes this repository a marketplace for the mod and the skills
+docs/fonts.md            Your own fonts on claude.ai, with Stylus
 ```
 
 ## License
